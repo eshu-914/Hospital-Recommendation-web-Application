@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Treatment Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="background-image"></div>
+    <main>
+        <h1>Hospital Treatment Finder</h1>
+        <form id="searchForm">
+            <label for="medical_condition">Medical Condition:</label>
+            <input type="text" id="medical_condition" name="medical_condition" required>
+            <br><br>
+            <label for="budget">Budget:</label>
+            <input type="number" id="budget" name="budget" required>
+            <br><br>
+            <input type="submit" value="Search">
+        </form>
+        <div id="results">results</div>
+    </main>
+    <script>
+        $(document).ready(function() {
+            $('#searchForm').on('submit', function(e) {
+                e.preventDefault(); // Prevent the form from submitting the traditional way
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/search',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.error) {
+                            $('#results').html(`<p>${response.error}</p>`);
+                        } else {
+                            let resultHtml = '<h2>Results:</h2><ul>';
+                            response.forEach(item => {
+                                resultHtml += `<li>Hospital: ${item.Hospital}, Insurance Provider: ${item['Insurance Provider']}, Billing Amount: ${item['Billing Amount']}, Medication: ${item.Medication}, Rating: ${item.Rating}</li>`;
+                            });
+                            resultHtml += '</ul>';
+                            $('#results').html(resultHtml);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        $('#results').html(`<p>An error occurred: ${xhr.responseText}</p>`);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
